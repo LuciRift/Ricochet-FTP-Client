@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    strategy:
+      # One at a time: both legs upload to the same GitHub release, and the
+      # second merges into the release the first one created.
+      max-parallel: 1
+      fail-fast: true
+      matrix:
+        rid: [win-x64, win-arm64]
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Work out the version from the tag
+        id: version
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.TrimStart('v')
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Build installer (${{ matrix.rid }})
+        run: ./build-installer.ps1 -Runtime ${{ matrix.rid }} -Version ${{ steps.version.outputs.version }}
+
+      - name: Upload to GitHub release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          vpk upload github
+          --repoUrl https://github.com/${{ github.repository }}
+          --token $env:GITHUB_TOKEN
+          --outputDir publish/installer/${{ matrix.rid }}
+          --publish
+          --merge
+          --releaseName "Ricochet FTP ${{ steps.version.outputs.version }}"
+          --tag ${{ steps.version.outputs.tag }}
+          --channel ${{ matrix.rid }}

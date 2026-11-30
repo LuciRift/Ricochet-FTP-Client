@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="168" viewBox="50 44 152 168">
+  <!-- Ricochet FTP mark: the glyph from logo.svg on a transparent background (same coordinates, no tile). -->
+  <defs>
+    <linearGradient id="accent" x1="0" y1="56" x2="0" y2="206" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4C8CEF"/>
+      <stop offset="0.55" stop-color="#1F6FEB"/>
+      <stop offset="1" stop-color="#174FA8"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(-14.5 -7)">
+    <path d="M114 210H178" stroke="#8B95A8" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M84 192V68H130C158 68 174 84 174 104C174 124 158 140 130 140H108L146 192L189.5 141.5"
+          fill="none" stroke="url(#accent)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M210.4 117.3L195.9 160.2L170.1 138Z" fill="#FFFFFF" stroke="#1F6FEB" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+</svg>

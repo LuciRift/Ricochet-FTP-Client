@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Ricochet FTP app tile. Glyph: an "R" whose leg is an arrow that bounces off a baseline. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="8" x2="0" y2="248" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#151925"/>
+      <stop offset="1" stop-color="#0E111A"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="8" x2="0" y2="248" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="0.22" stop-color="#FFFFFF" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="132" cy="132" r="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1F6FEB" stop-opacity="0.42"/>
+      <stop offset="0.45" stop-color="#1F6FEB" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#1F6FEB" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="56" x2="0" y2="206" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4C8CEF"/>
+      <stop offset="0.55" stop-color="#1F6FEB"/>
+      <stop offset="1" stop-color="#174FA8"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="8" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle tile -->
+  <path id="squircle" d="M8 84C8 30 30 8 84 8H172C226 8 248 30 248 84V172C248 226 226 248 172 248H84C30 248 8 226 8 172Z" fill="url(#tile)"/>
+  <path d="M8 84C8 30 30 8 84 8H172C226 8 248 30 248 84V172C248 226 226 248 172 248H84C30 248 8 226 8 172Z" fill="url(#glow)"/>
+  <path d="M8 84C8 30 30 8 84 8H172C226 8 248 30 248 84V128H8Z" fill="url(#gloss)"/>
+  <path d="M8.75 84C8.75 30.6 30.6 8.75 84 8.75H172C225.4 8.75 247.25 30.6 247.25 84V172C247.25 225.4 225.4 247.25 172 247.25H84C30.6 247.25 8.75 225.4 8.75 172Z" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
+
+  <!-- Glyph -->
+  <g transform="translate(-14.5 -7)">
+    <!-- baseline the leg ricochets off -->
+    <path d="M114 210H178" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <!-- one continuous path: stem, bowl, leg, bounce -->
+    <path d="M84 192V68H130C158 68 174 84 174 104C174 124 158 140 130 140H108L146 192L189.5 141.5"
+          fill="none" stroke="url(#accent)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- arrowhead -->
+    <path d="M210.4 117.3L195.9 160.2L170.1 138Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+</svg>

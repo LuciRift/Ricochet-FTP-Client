@@ -1,0 +1,18 @@
+<!--
+  x64 is declared because WinUI builds per architecture, so
+  `dotnet build -p:Platform=x64` needs a matching solution configuration.
+  ARM64 is built by pointing at the app project directly.
+-->
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="ARM64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/Ricochet.Ftp/Ricochet.Ftp.csproj" />
+    <Project Path="src/Ricochet.Ftp.Core/Ricochet.Ftp.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ricochet.Ftp.Core.Tests/Ricochet.Ftp.Core.Tests.csproj" />
+  </Folder>
+</Solution>

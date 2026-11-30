@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Unpackaged: WindowsPackageType None builds a plain .exe, so there is no
+    MSIX to sign. The project settings below are the ones the LuciRift
+    support console learned the hard way; the comments say why each is set.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>Ricochet.Ftp</RootNamespace>
+    <AssemblyName>Ricochet.Ftp</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <!-- On even though the app isn't packaged: this flag also carries the
+         compiled XAML (.xbf) and the resource index (.pri) into a publish.
+         Without it the published app crashes on launch. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+    <SelfContained>false</SelfContained>
+    <ApplicationIcon>Assets\ricochet.ico</ApplicationIcon>
+    <!-- Program.cs replaces the generated Main so Velopack's install hooks
+         run before any UI exists. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <!-- The custom app.manifest displaces the SDK's WinRT class
+         registrations; this does the registration at startup instead. -->
+    <WindowsAppSdkUndockedRegFreeWinRTInitialize>true</WindowsAppSdkUndockedRegFreeWinRTInitialize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ricochet.Ftp.Core\Ricochet.Ftp.Core.csproj" />
+  </ItemGroup>
+
+  <!-- The Windows App SDK copies Assets into the build output but not into a
+       publish, so they are named here for publish explicitly. Update rather
+       than Include because the build already has these items. -->
+  <ItemGroup>
+    <Content Update="Assets\Fonts\*.ttf" CopyToPublishDirectory="PreserveNewest" />
+    <Content Update="Assets\Fonts\*LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <Content Update="Assets\ricochet.ico" CopyToPublishDirectory="PreserveNewest" />
+    <Content Update="Assets\ricochet-*.png" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

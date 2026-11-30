@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Ricochet.Ftp.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:design="using:Ricochet.Ftp.Design"
+    xmlns:vm="using:Ricochet.Ftp.ViewModels"
+    xmlns:controls="using:Ricochet.Ftp.Views.Controls">
+
+    <UserControl.Resources>
+        <design:ShowWhen x:Key="Show" />
+        <design:HideWhen x:Key="Hide" />
+        <design:ShowWhenText x:Key="ShowText" />
+    </UserControl.Resources>
+
+    <ScrollViewer Padding="8,2,12,12" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+        <StackPanel Spacing="14" MaxWidth="880" HorizontalAlignment="Stretch">
+
+            <StackPanel Spacing="2">
+                <TextBlock Style="{StaticResource EyebrowText}" Text="APP" />
+                <TextBlock Style="{StaticResource PageTitleText}" Text="Settings" />
+                <TextBlock Style="{StaticResource MutedText}" Text="Saved as you change them. Nothing here is sent anywhere." />
+            </StackPanel>
+
+            <!-- Transfers. -->
+            <controls:GlassPanel Style="{StaticResource SheetPanel}">
+                <StackPanel Spacing="20">
+                    <StackPanel Spacing="6">
+                        <TextBlock Style="{StaticResource RuleText}" Text="TRANSFERS" />
+                        <TextBlock Style="{StaticResource SectionTitleText}" Text="How files move" />
+                    </StackPanel>
+                    <Grid ColumnSpacing="12" RowSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <controls:GlassPanel Grid.Row="0" Grid.Column="0" Style="{StaticResource InsetPanel}">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,0,2" Text="AT THE SAME TIME" />
+                                    <TextBlock HorizontalAlignment="Right" Style="{StaticResource MonoText}" Text="{x:Bind Shell.Settings.ParallelismLabel, Mode=OneWay}" />
+                                </Grid>
+                                <Slider Minimum="1" Maximum="10" StepFrequency="1" SnapsTo="StepValues" AutomationProperties.Name="Transfers at the same time" Value="{x:Bind Shell.Settings.Parallelism, Mode=TwoWay}" />
+                                <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap" Text="Each one uses its own connection. Some servers allow only two or three." />
+                            </StackPanel>
+                        </controls:GlassPanel>
+                        <controls:GlassPanel Grid.Row="0" Grid.Column="1" Style="{StaticResource InsetPanel}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,0,6" Text="WHEN A FILE ALREADY EXISTS" />
+                                <ComboBox Style="{StaticResource FieldCombo}" AutomationProperties.Name="When a file already exists" ItemsSource="{x:Bind vm:SettingsViewModel.ConflictChoices}" SelectedIndex="{x:Bind Shell.Settings.ConflictIndex, Mode=TwoWay}" />
+                            </StackPanel>
+                        </controls:GlassPanel>
+                        <controls:GlassPanel Grid.Row="1" Grid.Column="0" Style="{StaticResource InsetPanel}">
+                            <ToggleSwitch Header="Resume interrupted transfers" OnContent="Pick up where it stopped" OffContent="Start again" IsOn="{x:Bind Shell.Settings.Resume, Mode=TwoWay}" />
+                        </controls:GlassPanel>
+                        <controls:GlassPanel Grid.Row="1" Grid.Column="1" Style="{StaticResource InsetPanel}">
+                            <ToggleSwitch Header="Confirm before deleting" OnContent="Always ask" OffContent="Delete straight away" IsOn="{x:Bind Shell.Settings.ConfirmDeletes, Mode=TwoWay}" />
+                        </controls:GlassPanel>
+                    </Grid>
+                </StackPanel>
+            </controls:GlassPanel>
+
+            <!-- Display. -->
+            <controls:GlassPanel Style="{StaticResource SheetPanel}">
+                <StackPanel Spacing="20">
+                    <StackPanel Spacing="6">
+                        <TextBlock Style="{StaticResource RuleText}" Text="DISPLAY" />
+                        <TextBlock Style="{StaticResource SectionTitleText}" Text="What you see" />
+                    </StackPanel>
+                    <controls:GlassPanel Style="{StaticResource InsetPanel}">
+                        <ToggleSwitch Header="Hidden files" OnContent="Show files starting with a dot (.htaccess, .env)" OffContent="Hide files starting with a dot" IsOn="{x:Bind Shell.Settings.ShowHidden, Mode=TwoWay}" />
+                    </controls:GlassPanel>
+                </StackPanel>
+            </controls:GlassPanel>
+
+            <!-- Sound. -->
+            <controls:GlassPanel Style="{StaticResource SheetPanel}">
+                <StackPanel Spacing="20">
+                    <StackPanel Spacing="6">
+                        <TextBlock Style="{StaticResource RuleText}" Text="SOUND" />
+                        <TextBlock Style="{StaticResource SectionTitleText}" Text="What you hear" />
+                        <TextBlock Style="{StaticResource BodyText}" Text="Every sound is made by the app as it plays, so there are no audio files to go missing. Press listen to hear one, even while it's switched off." />
+                    </StackPanel>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="1.4*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:GlassPanel Grid.Column="0" Style="{StaticResource InsetPanel}">
+                            <ToggleSwitch Header="Mute everything" OnContent="Muted" OffContent="Audible" IsOn="{x:Bind Shell.Settings.Muted, Mode=TwoWay}" />
+                        </controls:GlassPanel>
+                        <controls:GlassPanel Grid.Column="1" Style="{StaticResource InsetPanel}">
+                            <ToggleSwitch Header="Only when away" OnContent="Window not in front" OffContent="Always" AutomationProperties.Name="Only play sounds when this window is not in front" IsOn="{x:Bind Shell.Settings.OnlyWhenUnfocused, Mode=TwoWay}" />
+                        </controls:GlassPanel>
+                        <controls:GlassPanel Grid.Column="2" Style="{StaticResource InsetPanel}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,0,2" Text="VOLUME" />
+                                <Slider Minimum="0" Maximum="100" StepFrequency="5" AutomationProperties.Name="Volume" Value="{x:Bind Shell.Settings.Volume, Mode=TwoWay}" />
+                            </StackPanel>
+                        </controls:GlassPanel>
+                    </Grid>
+                    <ItemsControl ItemsSource="{x:Bind Shell.Settings.Sounds}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SoundRow">
+                                <controls:GlassPanel Style="{StaticResource InsetPanel}" Margin="0,0,0,8" Padding="16,12,12,12">
+                                    <Grid ColumnSpacing="14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <controls:PillButton Grid.Column="0" VerticalAlignment="Center" Style="{StaticResource IconButton}" Command="{x:Bind Listen}" ToolTipService.ToolTip="Listen" AutomationProperties.Name="{x:Bind ListenName}">
+                                            <FontIcon Glyph="&#xE768;" FontSize="12" />
+                                        </controls:PillButton>
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource CardTitleText}" Text="{x:Bind Title}" />
+                                        <ToggleSwitch Grid.Column="2" VerticalAlignment="Center" MinWidth="0" OnContent="" OffContent="" AutomationProperties.Name="{x:Bind Title}" IsOn="{x:Bind On, Mode=TwoWay}" />
+                                    </Grid>
+                                </controls:GlassPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </controls:GlassPanel>
+
+            <!-- Security. -->
+            <controls:GlassPanel Style="{StaticResource SheetPanel}">
+                <StackPanel Spacing="20">
+                    <StackPanel Spacing="6">
+                        <TextBlock Style="{StaticResource RuleText}" Text="SECURITY" />
+                        <TextBlock Style="{StaticResource SectionTitleText}" Text="Servers you've trusted" />
+                        <TextBlock Style="{StaticResource BodyText}" Text="SSH host keys and self-signed certificates you accepted. If a server's key changes you'll be warned before anything is sent. Passwords live in Windows Credential Manager, not here." />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource MutedText}" Text="None yet. They're added the first time you connect to a server." Visibility="{x:Bind Shell.Settings.HasKnownHosts, Mode=OneWay, Converter={StaticResource Hide}}" />
+                    <ItemsControl ItemsSource="{x:Bind Shell.Settings.KnownHosts}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:KnownHostRow">
+                                <controls:GlassPanel Style="{StaticResource InsetPanel}" Margin="0,0,0,8" Padding="16,12,12,12">
+                                    <Grid ColumnSpacing="14">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Spacing="3">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <TextBlock Style="{StaticResource CardTitleText}" Text="{x:Bind Endpoint}" />
+                                                <Border Style="{StaticResource MonoChip}">
+                                                    <TextBlock Style="{StaticResource MonoText}" FontSize="10.5" Text="{x:Bind Kind}" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Style="{StaticResource MonoText}" FontSize="11" TextWrapping="Wrap" IsTextSelectionEnabled="True" Text="{x:Bind Fingerprint}" />
+                                            <TextBlock Style="{StaticResource HintText}" Text="{x:Bind Trusted}" />
+                                        </StackPanel>
+                                        <controls:PillButton Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource GhostDangerButtonSmall}" Command="{x:Bind Forget}" Content="Forget" />
+                                    </Grid>
+                                </controls:GlassPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </controls:GlassPanel>
+
+            <!-- Updates and about. -->
+            <controls:GlassPanel Style="{StaticResource SheetPanel}">
+                <StackPanel Spacing="20">
+                    <StackPanel Spacing="6">
+                        <TextBlock Style="{StaticResource RuleText}" Text="ABOUT" />
+                        <TextBlock Style="{StaticResource SectionTitleText}" Text="Ricochet FTP" />
+                        <TextBlock Style="{StaticResource BodyText}" Text="Free and open source under the MIT licence. Built on FluentFTP, SSH.NET, WebDav.Client, the AWS SDK for .NET, the Windows App SDK and Velopack." />
+                    </StackPanel>
+                    <Grid ColumnSpacing="12" RowSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:GlassPanel Grid.Column="0" Style="{StaticResource InsetPanel}">
+                            <StackPanel Spacing="4">
+                                <TextBlock Style="{StaticResource FieldLabel}" Margin="0,0,0,4" Text="VERSION" />
+                                <TextBlock Style="{StaticResource MonoText}" Foreground="{StaticResource FgBrush}" Text="{x:Bind Shell.Settings.Version}" />
+                                <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap" Text="{x:Bind Shell.Settings.InstallKind}" />
+                            </StackPanel>
+                        </controls:GlassPanel>
+                        <controls:GlassPanel Grid.Column="1" Style="{StaticResource InsetPanel}">
+                            <StackPanel Spacing="8">
+                                <ToggleSwitch Header="Check for updates at startup" OnContent="On" OffContent="Off" IsOn="{x:Bind Shell.Settings.CheckForUpdates, Mode=TwoWay}" />
+                                <controls:PillButton HorizontalAlignment="Left" Style="{StaticResource SecondaryButtonSmall}" Command="{x:Bind Shell.Settings.CheckUpdates}" Content="Check now" />
+                                <TextBlock Style="{StaticResource HintText}" TextWrapping="Wrap" Text="{x:Bind Shell.Settings.UpdateStatus, Mode=OneWay}" Visibility="{x:Bind Shell.Settings.UpdateStatus, Mode=OneWay, Converter={StaticResource ShowText}}" />
+                            </StackPanel>
+                        </controls:GlassPanel>
+                    </Grid>
+                </StackPanel>
+            </controls:GlassPanel>
+
+            <!-- Diagnostics. -->
+            <controls:GlassPanel Style="{StaticResource SheetPanel}">
+                <StackPanel Spacing="16">
+                    <StackPanel Spacing="6">
+                        <TextBlock Style="{StaticResource RuleText}" Text="DIAGNOSTICS" />
+                        <TextBlock Style="{StaticResource SectionTitleText}" Text="What Ricochet has been doing" />
+                        <TextBlock Style="{StaticResource BodyText}" Text="Host names, paths and errors, kept for a week in the logs folder. Passwords and keys are never written down." />
+                    </StackPanel>
+                    <controls:GlassPanel Style="{StaticResource InsetPanel}" Padding="0">
+                        <ScrollViewer x:Name="LogScroll" MaxHeight="260" Padding="16,12,16,12" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{x:Bind Shell.Settings.LogLines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <TextBlock Style="{StaticResource MonoText}" FontSize="11" Margin="0,0,0,4" TextWrapping="Wrap" IsTextSelectionEnabled="True" Text="{x:Bind}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </controls:GlassPanel>
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="SITES AND SETTINGS ARE KEPT IN" />
+                            <Border Style="{StaticResource MonoChip}" Padding="12,5,12,6" HorizontalAlignment="Left">
+                                <TextBlock Style="{StaticResource MonoText}" TextWrapping="Wrap" IsTextSelectionEnabled="True" Text="{x:Bind Shell.Settings.DataFolder}" />
+                            </Border>
+                        </StackPanel>
+                        <controls:PillButton Grid.Column="1" VerticalAlignment="Bottom" Style="{StaticResource SecondaryButtonSmall}" Command="{x:Bind Shell.Settings.OpenData}" Content="Open folder" />
+                        <controls:PillButton Grid.Column="2" VerticalAlignment="Bottom" Style="{StaticResource SecondaryButtonSmall}" Command="{x:Bind Shell.Settings.OpenLogs}" Content="Open logs" />
+                    </Grid>
+                </StackPanel>
+            </controls:GlassPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

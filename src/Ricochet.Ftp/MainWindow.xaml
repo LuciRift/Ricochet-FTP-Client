@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Ricochet.Ftp.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:design="using:Ricochet.Ftp.Design"
+    xmlns:vm="using:Ricochet.Ftp.ViewModels"
+    xmlns:views="using:Ricochet.Ftp.Views"
+    xmlns:controls="using:Ricochet.Ftp.Views.Controls">
+
+    <Grid x:Name="Root" Background="{StaticResource InkBrush}" KeyDown="OnRootKeyDown">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="52" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--
+            The backdrop, behind everything and hit-testing to nothing: the
+            accent wash off the top left, the companion off the top right, a
+            breath of white in the corner, and the 72px hairline grid fading
+            down the page (drawn in MainWindow.xaml.cs).
+        -->
+        <Canvas x:Name="Backdrop" IsHitTestVisible="False" Grid.RowSpan="2">
+            <Canvas x:Name="GridLines" />
+            <Ellipse
+                Canvas.Left="-520"
+                Canvas.Top="-560"
+                Width="1500"
+                Height="1150"
+                Fill="{StaticResource AuroraAccentBrush}" />
+            <Ellipse
+                x:Name="AuroraCompanion"
+                Canvas.Top="-520"
+                Width="1300"
+                Height="1000"
+                Fill="{StaticResource AuroraCompanionBrush}" />
+            <Ellipse
+                Canvas.Left="-260"
+                Canvas.Top="-300"
+                Width="700"
+                Height="560"
+                Fill="{StaticResource AuroraWhiteBrush}" />
+        </Canvas>
+
+        <!-- The title bar, drawn so the window is one surface from its top
+             edge. The right is left clear for the system caption buttons. -->
+        <Grid x:Name="TitleBar" Grid.Row="0" Padding="18,0,148,0" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Image
+                Grid.Column="0"
+                Width="24"
+                Height="24"
+                VerticalAlignment="Center"
+                Source="ms-appx:///Assets/ricochet-48.png"
+                AutomationProperties.AccessibilityView="Raw" />
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontFamily="{StaticResource DisplayFont}"
+                    FontSize="14"
+                    FontWeight="Bold"
+                    CharacterSpacing="-10"
+                    Foreground="{StaticResource FgBrush}"
+                    Text="Ricochet FTP" />
+                <Ellipse Width="3" Height="3" VerticalAlignment="Center" Fill="{StaticResource Fg3Brush}" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Style="{StaticResource MutedText}"
+                    FontSize="12.5"
+                    TextWrapping="NoWrap"
+                    TextTrimming="CharacterEllipsis"
+                    Text="{x:Bind Shell.ActiveSite, Mode=OneWay}" />
+            </StackPanel>
+
+            <!-- An update waiting to be applied, in the accent, with the
+                 restart one click away. -->
+            <controls:PillButton
+                Grid.Column="3"
+                VerticalAlignment="Center"
+                Style="{StaticResource SecondaryButtonSmall}"
+                Command="{x:Bind Shell.ApplyUpdate}"
+                ToolTipService.ToolTip="{x:Bind Shell.UpdateNotice, Mode=OneWay}"
+                Visibility="{x:Bind design:Show.If(Shell.HasUpdate), Mode=OneWay}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <FontIcon Glyph="&#xE777;" FontSize="11" />
+                    <TextBlock Text="Restart to update" />
+                </StackPanel>
+            </controls:PillButton>
+
+            <!-- The selected site's connection, always visible. -->
+            <controls:StatusPill
+                Grid.Column="4"
+                VerticalAlignment="Center"
+                Label="{x:Bind Shell.Connection, Mode=OneWay}"
+                IsGood="{x:Bind Shell.Live, Mode=OneWay}" />
+        </Grid>
+
+        <Grid Grid.Row="1" Padding="12,0,12,12" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- The rail: three places to work and Settings, each with what
+                 is happening in it. -->
+            <controls:GlassPanel
+                Grid.Column="0"
+                Width="236"
+                Padding="12,16,12,12"
+                Style="{StaticResource StrongPanel}">
+                <Grid RowSpacing="6">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Margin="14,0,0,6" Style="{StaticResource RuleText}" Text="FILES" />
+
+                    <StackPanel Grid.Row="1" Spacing="4">
+                        <RadioButton
+                            x:Name="SitesTab"
+                            Style="{StaticResource RailTab}"
+                            AutomationProperties.Name="{x:Bind design:Rail.Name('Sites', Shell.Sites.LiveCount), Mode=OneWay}"
+                            IsChecked="True"
+                            Checked="OnTabChecked"
+                            Tag="sites">
+                            <controls:RailLabel Glyph="&#xE774;" Text="Sites" Count="{x:Bind Shell.Sites.LiveCount, Mode=OneWay}" />
+                        </RadioButton>
+
+                        <RadioButton
+                            x:Name="TransfersTab"
+                            Style="{StaticResource RailTab}"
+                            AutomationProperties.Name="{x:Bind design:Rail.Name('Transfers', Shell.Transfers.ActiveCount), Mode=OneWay}"
+                            Checked="OnTabChecked"
+                            Tag="transfers">
+                            <controls:RailLabel Glyph="&#xE8AB;" Text="Transfers" Count="{x:Bind Shell.Transfers.ActiveCount, Mode=OneWay}" />
+                        </RadioButton>
+
+                        <RadioButton
+                            x:Name="SyncTab"
+                            Style="{StaticResource RailTab}"
+                            AutomationProperties.Name="Sync"
+                            Checked="OnTabChecked"
+                            Tag="sync">
+                            <controls:RailLabel Glyph="&#xE895;" Text="Sync" Count="0" />
+                        </RadioButton>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="2" Margin="14,18,0,6" Style="{StaticResource RuleText}" Text="APP" />
+
+                    <RadioButton
+                        x:Name="SettingsTab"
+                        Grid.Row="3"
+                        Style="{StaticResource RailTab}"
+                        AutomationProperties.Name="Settings"
+                        Checked="OnTabChecked"
+                        Tag="settings">
+                        <controls:RailLabel Glyph="&#xE713;" Text="Settings" Count="0" />
+                    </RadioButton>
+
+                    <!-- Where the account card was: what is moving right now. -->
+                    <controls:GlassPanel
+                        Grid.Row="5"
+                        Padding="10,10,14,10"
+                        Style="{StaticResource InsetPanel}"
+                        design:Pill.Round="True">
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource AvatarTile}" Width="34" Height="34">
+                                <FontIcon Glyph="&#xE8AB;" FontSize="14" Foreground="{StaticResource AccentStrongBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                <TextBlock
+                                    Style="{StaticResource CardTitleText}"
+                                    FontFamily="{StaticResource MonoFont}"
+                                    FontSize="13"
+                                    Text="{x:Bind Shell.Speed, Mode=OneWay}" />
+                                <TextBlock
+                                    Style="{StaticResource MutedText}"
+                                    FontSize="11"
+                                    TextWrapping="NoWrap"
+                                    TextTrimming="CharacterEllipsis"
+                                    Text="{x:Bind Shell.SpeedDetail, Mode=OneWay}" />
+                            </StackPanel>
+                        </Grid>
+                    </controls:GlassPanel>
+                </Grid>
+            </controls:GlassPanel>
+
+            <!-- Pages are built once and shown or hidden rather than
+                 navigated to, so a half-browsed folder or a sync preview
+                 survives a trip to Settings. -->
+            <Grid Grid.Column="1">
+                <views:SitesPage x:Name="SitesView" Shell="{x:Bind Shell}" />
+                <views:TransfersPage x:Name="TransfersView" Shell="{x:Bind Shell}" Visibility="Collapsed" />
+                <views:SyncPage x:Name="SyncView" Shell="{x:Bind Shell}" Visibility="Collapsed" />
+                <views:SettingsPage x:Name="SettingsView" Shell="{x:Bind Shell}" Visibility="Collapsed" />
+            </Grid>
+        </Grid>
+
+        <!--
+            The prompt sheet: a decision the app needs before it can go on.
+            A sheet inside the window rather than a system dialog, in the
+            same glass as everything else.
+        -->
+        <Grid
+            Grid.RowSpan="2"
+            Background="#B804050A"
+            Visibility="{x:Bind design:Show.If(Shell.Prompt.IsOpen), Mode=OneWay}">
+            <controls:GlassPanel
+                Style="{StaticResource SheetPanel}"
+                Width="560"
+                MaxWidth="560"
+                Margin="24"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+                <StackPanel Spacing="18">
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            Grid.Column="0"
+                            Width="44"
+                            Height="44"
+                            CornerRadius="16"
+                            VerticalAlignment="Top"
+                            BorderThickness="1"
+                            Background="{x:Bind design:Tone.Fill(Shell.Prompt.Tone), Mode=OneWay}"
+                            BorderBrush="{x:Bind design:Tone.Edge(Shell.Prompt.Tone), Mode=OneWay}">
+                            <FontIcon
+                                Glyph="{x:Bind Shell.Prompt.Glyph, Mode=OneWay}"
+                                FontSize="18"
+                                Foreground="{x:Bind design:Tone.Ink(Shell.Prompt.Tone), Mode=OneWay}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Style="{StaticResource EyebrowText}" Text="{x:Bind Shell.Prompt.Eyebrow, Mode=OneWay}" />
+                            <TextBlock Style="{StaticResource SectionTitleText}" TextWrapping="Wrap" Text="{x:Bind Shell.Prompt.Title, Mode=OneWay}" />
+                            <TextBlock Style="{StaticResource BodyText}" TextWrapping="Wrap" Text="{x:Bind Shell.Prompt.Message, Mode=OneWay}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border
+                        Style="{StaticResource MonoChip}"
+                        Padding="14,10,14,11"
+                        HorizontalAlignment="Stretch"
+                        CornerRadius="12"
+                        Visibility="{x:Bind design:Show.If(Shell.Prompt.HasDetail), Mode=OneWay}">
+                        <TextBlock
+                            Style="{StaticResource MonoText}"
+                            FontSize="11.5"
+                            TextWrapping="Wrap"
+                            IsTextSelectionEnabled="True"
+                            Text="{x:Bind Shell.Prompt.Detail, Mode=OneWay}" />
+                    </Border>
+
+                    <TextBox
+                        x:Name="PromptInput"
+                        Style="{StaticResource FieldBox}"
+                        PlaceholderText="{x:Bind Shell.Prompt.InputPlaceholder, Mode=OneWay}"
+                        AutomationProperties.Name="{x:Bind Shell.Prompt.InputPlaceholder, Mode=OneWay}"
+                        Text="{x:Bind Shell.Prompt.Input, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        KeyDown="OnPromptInputKeyDown"
+                        Visibility="{x:Bind design:Show.If(Shell.Prompt.HasInput), Mode=OneWay}" />
+
+                    <CheckBox
+                        Content="{x:Bind Shell.Prompt.CheckLabel, Mode=OneWay}"
+                        IsChecked="{x:Bind Shell.Prompt.Checked, Mode=TwoWay}"
+                        Visibility="{x:Bind design:Show.If(Shell.Prompt.HasCheck), Mode=OneWay}" />
+
+                    <ItemsControl HorizontalAlignment="Right" ItemsSource="{x:Bind Shell.Prompt.Buttons}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="10" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PromptButton">
+                                <controls:PillButton
+                                    Style="{x:Bind design:Styles.Button(Kind)}"
+                                    Command="{x:Bind Choose}"
+                                    Content="{x:Bind Label}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </controls:GlassPanel>
+        </Grid>
+    </Grid>
+</Window>
