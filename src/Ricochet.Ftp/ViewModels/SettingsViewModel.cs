@@ -86,7 +86,7 @@ public sealed class SettingsViewModel : Observable
     public Command OpenData { get; }
 
     public static IReadOnlyList<string> ConflictChoices { get; } =
-        ["Ask me each time", "Overwrite", "Overwrite if newer", "Resume when possible", "Keep both (rename)", "Skip"];
+        (string[])["Ask me each time", "Overwrite", "Overwrite if newer", "Resume when possible", "Keep both (rename)", "Skip"];
 
     public double Parallelism
     {

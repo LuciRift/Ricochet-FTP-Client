@@ -161,7 +161,7 @@ public sealed class PromptViewModel : Observable, IHostTrustPrompt
     {
         var answer = await ShowAsync(new PromptRequest(
             eyebrow, title, message,
-            [(confirm, "yes", danger ? "danger" : "primary"), ("Cancel", "no", "ghost")],
+            ((string Label, string Result, string Kind)[])[(confirm, "yes", danger ? "danger" : "primary"), ("Cancel", "no", "ghost")],
             danger ? "bad" : "accent",
             detail)).ConfigureAwait(false);
         return answer.Result == "yes";
@@ -172,7 +172,7 @@ public sealed class PromptViewModel : Observable, IHostTrustPrompt
     {
         var answer = await ShowAsync(new PromptRequest(
             eyebrow, title, message,
-            [(action, "ok", "primary"), ("Cancel", "cancel", "ghost")],
+            ((string Label, string Result, string Kind)[])[(action, "ok", "primary"), ("Cancel", "cancel", "ghost")],
             Input: initial,
             InputPlaceholder: placeholder)).ConfigureAwait(false);
         return answer.Result == "ok" && answer.Input.Length > 0 ? answer.Input : null;
@@ -213,7 +213,7 @@ public sealed class PromptViewModel : Observable, IHostTrustPrompt
                 $"This server's {what} isn't the one you trusted before. That happens when a server is reinstalled, "
                 + "but it is also exactly what an attacker in the middle of your connection looks like. "
                 + "Only continue if you know why it changed.",
-                [("Don't connect", "no", "primary"), ("Trust the new one", "yes", "danger")],
+                ((string Label, string Result, string Kind)[])[("Don't connect", "no", "primary"), ("Trust the new one", "yes", "danger")],
                 "bad",
                 $"Before  {challenge.Previous}\nNow     {challenge.Fingerprint}\n{challenge.Detail}");
         }
@@ -225,7 +225,7 @@ public sealed class PromptViewModel : Observable, IHostTrustPrompt
                 challenge.Kind == HostKeyKind.Ssh
                     ? "This is the first time you've connected to this server. Check its fingerprint with whoever runs it, then trust it. You won't be asked again unless it changes."
                     : "Windows doesn't trust this server's certificate, which is normal for self-signed ones. Check the fingerprint, then trust it. You won't be asked again unless it changes.",
-                [("Trust and connect", "yes", "primary"), ("Cancel", "no", "ghost")],
+                ((string Label, string Result, string Kind)[])[("Trust and connect", "yes", "primary"), ("Cancel", "no", "ghost")],
                 "warn",
                 $"{challenge.Algorithm}  {challenge.Fingerprint}\n{challenge.Detail}");
         }

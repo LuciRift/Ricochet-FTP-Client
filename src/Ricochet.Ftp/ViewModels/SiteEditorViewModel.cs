@@ -57,12 +57,12 @@ public sealed class SiteEditorViewModel : Observable
 
     public string SaveLabel => _isNew ? "Save site" : "Save changes";
 
-    public static IReadOnlyList<string> Protocols { get; } = ["FTP / FTPS", "SFTP (SSH)", "WebDAV", "S3-compatible"];
+    public static IReadOnlyList<string> Protocols { get; } = (string[])["FTP / FTPS", "SFTP (SSH)", "WebDAV", "S3-compatible"];
 
     public static IReadOnlyList<string> Encryptions { get; } =
-        ["None (plain FTP, insecure)", "Explicit TLS (FTPES)", "Implicit TLS (FTPS, port 990)"];
+        (string[])["None (plain FTP, insecure)", "Explicit TLS (FTPES)", "Implicit TLS (FTPS, port 990)"];
 
-    public static IReadOnlyList<string> AuthKinds { get; } = ["Password", "Private key file", "Anonymous"];
+    public static IReadOnlyList<string> AuthKinds { get; } = (string[])["Password", "Private key file", "Anonymous"];
 
     public string Name
     {

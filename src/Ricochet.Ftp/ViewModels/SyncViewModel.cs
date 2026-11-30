@@ -107,7 +107,7 @@ public sealed class SyncViewModel : Observable
     public Command SelectNone { get; }
 
     public static IReadOnlyList<string> Directions { get; } =
-    [
+    (string[])[
         "This PC → server",
         "Server → this PC",
         "Mirror to server (deletes extras there)",
